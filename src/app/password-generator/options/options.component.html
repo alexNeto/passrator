@@ -2,7 +2,7 @@
   <div class="length">
     <label class="length__head" for="pass-size">
       Length
-      <span class="badge">{{ passProperties.length }}</span>
+      <span class="badge">{{ options().length }}</span>
     </label>
     <input
       type="range"
@@ -10,36 +10,22 @@
       name="pass-size"
       min="1"
       max="100"
-      [value]="passProperties.length"
-      (input)="passSize(passSizeValue.value)"
-      #passSizeValue
+      [value]="options().length"
+      (input)="setLength($event)"
     />
   </div>
 
-  <form class="switch-grid" (change)="passChar(lower.checked, number.checked, upper.checked, special.checked)">
-    <label class="switch">
-      <input type="checkbox" [checked]="passProperties.hasLowerCase" #lower/>
-      <span class="switch__track"></span>
-      Lowercase
-    </label>
-    <label class="switch">
-      <input type="checkbox" [checked]="passProperties.hasNumbers" #number/>
-      <span class="switch__track"></span>
-      Numbers
-    </label>
-    <label class="switch">
-      <input type="checkbox" [checked]="passProperties.hasUpperCase" #upper/>
-      <span class="switch__track"></span>
-      Uppercase
-    </label>
-    <label class="switch">
-      <input type="checkbox" [checked]="passProperties.hasSpecialCharacters" #special/>
-      <span class="switch__track"></span>
-      Symbols
-    </label>
-  </form>
+  <div class="switch-grid">
+    @for (type of charTypes; track type.key) {
+      <label class="switch">
+        <input type="checkbox" [checked]="options()[type.key]" (change)="setCharType(type.key, $event)"/>
+        <span class="switch__track"></span>
+        {{ type.label }}
+      </label>
+    }
+  </div>
 
-  <button class="btn btn--block" [disabled]="!hasAnyCharType" (click)="generate()">
-    {{ hasAnyCharType ? 'Generate' : 'Select at least one character type' }}
+  <button class="btn btn--block" [disabled]="!hasAnyCharType()" (click)="generate()">
+    {{ hasAnyCharType() ? 'Generate' : 'Select at least one character type' }}
   </button>
 </section>

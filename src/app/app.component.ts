@@ -1,45 +1,61 @@
-import {Component} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {NavigationEnd, Router, RouterLink, RouterOutlet} from '@angular/router';
+import {FaIconComponent} from '@fortawesome/angular-fontawesome';
 import {faGithub} from '@fortawesome/free-brands-svg-icons';
 import {faArrowLeft, faMoon, faSun} from '@fortawesome/free-solid-svg-icons';
-import {Router} from '@angular/router';
+import {filter, map} from 'rxjs';
 
 const THEME_KEY = 'theme';
 
 @Component({
   selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, FaIconComponent],
   templateUrl: './app.component.html',
 })
 export class AppComponent {
-  faGithub = faGithub;
-  faArrowLeft = faArrowLeft;
-  faMoon = faMoon;
-  faSun = faSun;
-  title = 'Passrator';
-  isDark: boolean;
+  protected readonly faGithub = faGithub;
+  protected readonly faArrowLeft = faArrowLeft;
+  protected readonly faMoon = faMoon;
+  protected readonly faSun = faSun;
 
-  constructor(private router: Router) {
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem(THEME_KEY);
-    } catch {
-    }
-    this.isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  readonly title = 'Passrator';
+
+  protected readonly notHome = toSignal(
+    inject(Router).events.pipe(
+      filter(e => e instanceof NavigationEnd),
+      map(e => e.urlAfterRedirects !== '/')
+    ),
+    {initialValue: false}
+  );
+
+  protected readonly isDark = signal(AppComponent.initialIsDark());
+
+  private static initialIsDark(): boolean {
+    const saved = AppComponent.readSavedTheme();
     if (saved) {
-      document.documentElement.dataset.theme = saved;
+      document.documentElement.dataset['theme'] = saved;
+      return saved === 'dark';
+    }
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  }
+
+  private static readSavedTheme(): string | null {
+    try {
+      return localStorage.getItem(THEME_KEY);
+    } catch {
+      return null;
     }
   }
 
   toggleTheme(): void {
-    this.isDark = !this.isDark;
-    const theme = this.isDark ? 'dark' : 'light';
-    document.documentElement.dataset.theme = theme;
+    this.isDark.update(dark => !dark);
+    const theme = this.isDark() ? 'dark' : 'light';
+    document.documentElement.dataset['theme'] = theme;
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {
+      // Storage unavailable (private mode): theme still applies for this visit
     }
-  }
-
-  get notHome() {
-    return this.router.url !== '/';
   }
 }

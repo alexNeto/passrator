@@ -1,5 +1,4 @@
-import {Injectable} from '@angular/core';
-import {BehaviorSubject} from 'rxjs';
+import {Injectable, signal} from '@angular/core';
 
 /** Holds the last generated passwords, shared between the options and the results list. */
 @Injectable({
@@ -7,10 +6,10 @@ import {BehaviorSubject} from 'rxjs';
 })
 export class PasswordStateService {
 
-  private readonly passwords = new BehaviorSubject<string[]>([]);
-  readonly passwords$ = this.passwords.asObservable();
+  private readonly state = signal<string[]>([]);
+  readonly passwords = this.state.asReadonly();
 
   set(passwords: string[]): void {
-    this.passwords.next(passwords);
+    this.state.set(passwords);
   }
 }

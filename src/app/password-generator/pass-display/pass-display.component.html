@@ -1,9 +1,11 @@
-<ng-container *ngIf="passGeneratorState$ | async as passwords">
-  <section class="card results" *ngIf="passwords.length">
+@if (passwords().length) {
+  <section class="card results">
     <ul class="pass-list">
-      <li *ngFor="let pass of passwords">
-        <app-pass-item [pass]="pass"></app-pass-item>
-      </li>
+      @for (pass of passwords(); track $index) {
+        <li>
+          <app-pass-item [pass]="pass" />
+        </li>
+      }
     </ul>
   </section>
-</ng-container>
+}

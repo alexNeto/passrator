@@ -1,14 +1,12 @@
-import {Component} from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {PasswordStateService} from '../../services/pass-generator/password-state.service';
+import {PassItemComponent} from '../pass-item/pass-item.component';
 
 @Component({
   selector: 'app-pass-display',
+  imports: [PassItemComponent],
   templateUrl: './pass-display.component.html'
 })
 export class PassDisplayComponent {
-
-  passGeneratorState$ = this.passwordState.passwords$;
-
-  constructor(private passwordState: PasswordStateService) {
-  }
+  readonly passwords = inject(PasswordStateService).passwords;
 }

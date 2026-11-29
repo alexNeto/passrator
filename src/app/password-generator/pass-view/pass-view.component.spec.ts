@@ -1,28 +1,42 @@
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { PassViewComponent } from './pass-view.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {PassViewComponent} from './pass-view.component';
 
 describe('PassViewComponent', () => {
-  let component: PassViewComponent;
   let fixture: ComponentFixture<PassViewComponent>;
+  let el: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ PassViewComponent ],
-      // Shallow test: child components are not rendered
-      schemas: [ NO_ERRORS_SCHEMA ]
-    })
-    .compileComponents();
-  });
+      imports: [PassViewComponent],
+    }).compileComponents();
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(PassViewComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    el = fixture.nativeElement;
+    await fixture.whenStable();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  const generateButton = () => el.querySelector<HTMLButtonElement>('button.btn')!;
+  const switches = () => Array.from(el.querySelectorAll<HTMLInputElement>('.switch input'));
+
+  it('shows no passwords before generating', () => {
+    expect(el.querySelectorAll('.pass-text').length).toBe(0);
+  });
+
+  it('shows 10 passwords of the default length after Generate', async () => {
+    generateButton().click();
+    await fixture.whenStable();
+    const passwords = Array.from(el.querySelectorAll('.pass-text')).map(p => p.textContent!.trim());
+    expect(passwords.length).toBe(10);
+    passwords.forEach(p => expect(p.length).toBe(8));
+  });
+
+  it('disables Generate when no character type is selected', async () => {
+    switches().filter(s => s.checked).forEach(s => {
+      s.checked = false;
+      s.dispatchEvent(new Event('change'));
+    });
+    await fixture.whenStable();
+    expect(generateButton().disabled).toBe(true);
+    expect(generateButton().textContent).toContain('Select at least one character type');
   });
 });

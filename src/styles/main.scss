@@ -2,23 +2,23 @@
 // Component .scss files are only for one-off overrides.
 
 // Colors, radius, fonts (light/dark)
-@import "themes/theme";
+@use "themes/theme";
 
 // Element defaults
-@import "base/reset";
-@import "base/typography";
+@use "base/reset";
+@use "base/typography";
 
 // Reusable UI pieces
-@import "components/buttons";
-@import "components/card";
-@import "components/badge";
-@import "components/switch";
-@import "components/slider";
+@use "components/buttons";
+@use "components/card";
+@use "components/badge";
+@use "components/switch";
+@use "components/slider";
 
 // App frame: container, header, main
-@import "layout/app-shell";
+@use "layout/app-shell";
 
 // Page-specific
-@import "pages/home";
-@import "pages/password-options";
-@import "pages/password-results";
+@use "pages/home";
+@use "pages/password-options";
+@use "pages/password-results";

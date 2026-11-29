@@ -1,17 +1,9 @@
 # syntax=docker/dockerfile:1
-# Unit tests with headless Chromium.
+# Unit tests (Vitest + jsdom, no browser needed).
 # Stages are ordered from least to most likely to change.
-# Node 14 images are on retired Debian versions (no apt), so Chromium comes
-# from current Debian and Node is copied in from the official image.
-FROM node:14-bullseye AS node
 
-# 1. System: Chromium + Node runtime (rarely changes)
-FROM debian:bookworm-slim AS test-base
-RUN apt-get update \
- && apt-get install -y --no-install-recommends chromium ca-certificates \
- && rm -rf /var/lib/apt/lists/*
-COPY --from=node /usr/local /usr/local
-ENV CHROME_BIN=/usr/bin/chromium
+# 1. System: Node runtime (changes only with the Node version)
+FROM node:24 AS test-base
 WORKDIR /app
 
 # 2. Dependencies: rebuilt only when package.json / package-lock.json change
@@ -22,4 +14,4 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 # 3. Tests: rerun when the source changes
 FROM deps AS test
 COPY . .
-RUN npx ng test --watch=false --browsers=ChromeHeadlessCI
+RUN npx ng test --watch=false

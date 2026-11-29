@@ -3,7 +3,7 @@
 # keeps the slow parts (dependencies) when only the source changes.
 
 # 1. Dependencies: rebuilt only when package.json / package-lock.json change
-FROM node:14 AS deps
+FROM node:24 AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci

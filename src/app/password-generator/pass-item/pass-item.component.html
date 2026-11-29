@@ -1,11 +1,11 @@
 <div class="pass-row">
-  <code class="pass-text">{{ pass }}</code>
+  <code class="pass-text">{{ pass() }}</code>
   <button
     class="icon-btn"
-    [class.is-done]="copied"
-    [attr.aria-label]="copied ? 'Copied' : 'Copy password'"
+    [class.is-done]="copied()"
+    [attr.aria-label]="copied() ? 'Copied' : 'Copy password'"
     (click)="copyToClipboard()"
   >
-    <fa-icon [icon]="copied ? faCheck : faClipboard"></fa-icon>
+    <fa-icon [icon]="copied() ? faCheck : faClipboard" />
   </button>
 </div>

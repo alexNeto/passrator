@@ -1,27 +1,15 @@
-# PassratorApp
+# Passrator
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 11.0.3.
+Password generator built with Angular 22. Passwords are generated in the browser with `crypto.getRandomValues()`.
 
-## Development server
+Everything builds and runs in Docker (Node 24); nothing needs to be installed locally.
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+## Docker images
 
-## Code scaffolding
+- `Dockerfile`: production build served by nginx (default target), or `--target dist` for just the built files.
+- `Dockerfile.test`: unit tests (Vitest + jsdom), run with `--target test`.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Deploy
 
-## Build
-
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
-
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+GitHub Actions (`.github/workflows/deploy.yml`) runs the tests on every push to `master` and on pull requests.
+Pushing a version tag (for example `1.7.0`) that matches `version` in `package.json` deploys to Firebase Hosting.

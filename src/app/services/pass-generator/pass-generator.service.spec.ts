@@ -53,11 +53,12 @@ describe('PassGeneratorService', () => {
   });
 
   it('uses crypto.getRandomValues, not Math.random', () => {
-    spyOn(Math, 'random').and.callThrough();
-    spyOn(crypto, 'getRandomValues').and.callThrough();
+    const mathRandom = vi.spyOn(Math, 'random');
+    const getRandomValues = vi.spyOn(crypto, 'getRandomValues');
     service.generate(allTypes);
-    expect(Math.random).not.toHaveBeenCalled();
-    expect(crypto.getRandomValues).toHaveBeenCalled();
+    expect(mathRandom).not.toHaveBeenCalled();
+    expect(getRandomValues).toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 
   it('spreads characters evenly', () => {

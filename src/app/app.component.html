@@ -1,25 +1,27 @@
 <header class="app-header">
   <div class="container app-header__inner">
     <div class="logo">
-      <a *ngIf="notHome" class="icon-btn" aria-label="Back" [routerLink]="['']">
-        <fa-icon [icon]="faArrowLeft"></fa-icon>
-      </a>
+      @if (notHome()) {
+        <a class="icon-btn" aria-label="Back" routerLink="/">
+          <fa-icon [icon]="faArrowLeft" />
+        </a>
+      }
       <h1>{{ title }}</h1>
     </div>
 
     <div class="logo">
-      <button class="icon-btn" [attr.aria-label]="isDark ? 'Switch to light theme' : 'Switch to dark theme'"
+      <button class="icon-btn" [attr.aria-label]="isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
               (click)="toggleTheme()">
-        <fa-icon [icon]="isDark ? faSun : faMoon"></fa-icon>
+        <fa-icon [icon]="isDark() ? faSun : faMoon" />
       </button>
       <a aria-label="Github link" rel="noreferrer" class="icon-btn" href="https://github.com/alexNeto/passrator"
          target="_blank">
-        <fa-icon [icon]="faGithub"></fa-icon>
+        <fa-icon [icon]="faGithub" />
       </a>
     </div>
   </div>
 </header>
 
 <main class="container app-main">
-  <router-outlet></router-outlet>
+  <router-outlet />
 </main>

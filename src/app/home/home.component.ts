@@ -1,26 +1,21 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
+import {RouterLink} from '@angular/router';
 import {SeoService} from '../services/seo/seo.service';
-import {SeoProperties} from '../services/seo/seoProperties';
 
 @Component({
   selector: 'app-home',
+  imports: [RouterLink],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss']
+  styleUrl: './home.component.scss'
 })
 export class HomeComponent implements OnInit {
 
-  constructor(private seoService: SeoService) {
-  }
-
-  private static getSeoProperties(): SeoProperties {
-    return {
-      title: 'Passrator',
-      description: 'A webapp with tolls and utilities for quick uses.'
-    };
-  }
+  private readonly seoService = inject(SeoService);
 
   ngOnInit(): void {
-    this.seoService.update(HomeComponent.getSeoProperties());
+    this.seoService.update({
+      title: 'Passrator',
+      description: 'A webapp with tools and utilities for quick uses.'
+    });
   }
-
 }
