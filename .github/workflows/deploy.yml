@@ -1,6 +1,6 @@
 # Test on every push to master and pull request.
 # Deploy to Firebase Hosting when a version tag is pushed (e.g. 1.0.1).
-# Build and tests run in the same Docker images used locally.
+# Build and tests run in the same Dockerfiles used locally, with layer caching.
 name: Test and deploy
 
 on:
@@ -22,13 +22,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build test image
-        run: docker build -f Dockerfile.test -t passrator-test .
+      - uses: docker/setup-buildx-action@v3
 
+      # Tests run as the last stage of Dockerfile.test. Chromium, Node and
+      # npm dependencies come from the GitHub Actions cache when unchanged.
       - name: Run unit tests
-        run: >
-          docker run --rm -v "$PWD:/app" passrator-test
-          sh -c "npm ci && npx ng test --watch=false --browsers=ChromeHeadlessCI"
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.test
+          target: test
+          push: false
+          cache-from: type=gha,scope=test
+          cache-to: type=gha,scope=test,mode=max
 
   deploy:
     needs: test
@@ -46,13 +52,25 @@ jobs:
             exit 1
           fi
 
-      - name: Build app (same stage as the production Dockerfile)
-        run: |
-          docker build --target build -t passrator-build .
-          id=$(docker create passrator-build)
-          mkdir -p dist
-          docker cp "$id:/app/dist/passrator-app" dist/passrator-app
-          docker rm "$id"
+      - uses: docker/setup-buildx-action@v3
+
+      # Same build as the production image; npm dependencies come from the
+      # GitHub Actions cache when package-lock.json is unchanged.
+      - name: Build app
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: dist
+          outputs: type=local,dest=dist/passrator-app
+          cache-from: type=gha,scope=build
+          cache-to: type=gha,scope=build,mode=max
+
+      # Cache the Firebase CLI download used by the deploy step
+      - name: Cache Firebase CLI
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: firebase-tools-${{ runner.os }}
 
       - name: Deploy to Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0

@@ -1,12 +1,25 @@
-# Node 14 + headless Chromium for running Karma unit tests.
+# syntax=docker/dockerfile:1
+# Unit tests with headless Chromium.
+# Stages are ordered from least to most likely to change.
 # Node 14 images are on retired Debian versions (no apt), so Chromium comes
 # from current Debian and Node is copied in from the official image.
 FROM node:14-bullseye AS node
 
-FROM debian:bookworm-slim
+# 1. System: Chromium + Node runtime (rarely changes)
+FROM debian:bookworm-slim AS test-base
 RUN apt-get update \
  && apt-get install -y --no-install-recommends chromium ca-certificates \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=node /usr/local /usr/local
 ENV CHROME_BIN=/usr/bin/chromium
 WORKDIR /app
+
+# 2. Dependencies: rebuilt only when package.json / package-lock.json change
+FROM test-base AS deps
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci
+
+# 3. Tests: rerun when the source changes
+FROM deps AS test
+COPY . .
+RUN npx ng test --watch=false --browsers=ChromeHeadlessCI
