@@ -1,56 +1,45 @@
-<div class="config-container">
-  <div class="config">
-    <label class="pass-length-label" for="pass-size">Password size: {{ passSizeValue.value }}</label>
+<section class="card options">
+  <div class="length">
+    <label class="length__head" for="pass-size">
+      Length
+      <span class="badge">{{ passProperties.length }}</span>
+    </label>
     <input
       type="range"
       id="pass-size"
       name="pass-size"
       min="1"
       max="100"
-      value="8"
+      [value]="passProperties.length"
       (input)="passSize(passSizeValue.value)"
       #passSizeValue
     />
-
-    <form class="" (change)="passChar(lower.checked, number.checked, upper.checked, special.checked)">
-      <div class="checkbox">
-        <span class="config-text">Lower</span>
-        <input
-          type="checkbox"
-          id="lower"
-          checked="checked"
-          (change)="(lower.checked)"
-          #lower
-        />
-        <label for="lower"></label>
-      </div>
-      <div class="checkbox">
-        <span class="config-text">Number</span>
-        <input
-          type="checkbox"
-          id="number"
-          checked="checked"
-          (change)="(number.checked)"
-          #number
-        />
-        <label for="number"></label>
-      </div>
-      <div class="checkbox">
-        <span class="config-text">Upper</span>
-        <input type="checkbox" id="upper" (change)="(upper.checked)" #upper/>
-        <label for="upper"></label>
-      </div>
-      <div class="checkbox">
-        <span class="config-text">Special</span>
-        <input
-          type="checkbox"
-          id="special"
-          (change)="(special.checked)"
-          #special
-        />
-        <label for="special"></label>
-      </div>
-    </form>
-    <button class="generate-button" (click)="generate()">generate</button>
   </div>
-</div>
+
+  <form class="switch-grid" (change)="passChar(lower.checked, number.checked, upper.checked, special.checked)">
+    <label class="switch">
+      <input type="checkbox" [checked]="passProperties.hasLowerCase" #lower/>
+      <span class="switch__track"></span>
+      Lowercase
+    </label>
+    <label class="switch">
+      <input type="checkbox" [checked]="passProperties.hasNumbers" #number/>
+      <span class="switch__track"></span>
+      Numbers
+    </label>
+    <label class="switch">
+      <input type="checkbox" [checked]="passProperties.hasUpperCase" #upper/>
+      <span class="switch__track"></span>
+      Uppercase
+    </label>
+    <label class="switch">
+      <input type="checkbox" [checked]="passProperties.hasSpecialCharacters" #special/>
+      <span class="switch__track"></span>
+      Symbols
+    </label>
+  </form>
+
+  <button class="btn btn--block" [disabled]="!hasAnyCharType" (click)="generate()">
+    {{ hasAnyCharType ? 'Generate' : 'Select at least one character type' }}
+  </button>
+</section>

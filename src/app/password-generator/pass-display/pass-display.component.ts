@@ -1,6 +1,5 @@
 import {Component} from '@angular/core';
-import {Observable} from 'rxjs';
-import {select, Store} from '@ngrx/store';
+import {PasswordStateService} from '../../services/pass-generator/password-state.service';
 
 @Component({
   selector: 'app-pass-display',
@@ -8,9 +7,8 @@ import {select, Store} from '@ngrx/store';
 })
 export class PassDisplayComponent {
 
-  passGeneratorState$: Observable<string[]>;
+  passGeneratorState$ = this.passwordState.passwords$;
 
-  constructor(private store: Store<{ passGeneratorState: string[] }>) {
-    this.passGeneratorState$ = this.store.pipe(select('passGeneratorState'));
+  constructor(private passwordState: PasswordStateService) {
   }
 }

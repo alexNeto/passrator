@@ -1,8 +1,11 @@
-<span class="pass-text">
-  {{ pass }}
-  <button class="btn-small" (click)="copyToClipboard()">
-      <fa-icon *ngIf="!copied; else notCopied" [icon]="faClipboard"></fa-icon>
-
-    <ng-template #notCopied><fa-icon [icon]="faCheck"></fa-icon></ng-template>
+<div class="pass-row">
+  <code class="pass-text">{{ pass }}</code>
+  <button
+    class="icon-btn"
+    [class.is-done]="copied"
+    [attr.aria-label]="copied ? 'Copied' : 'Copy password'"
+    (click)="copyToClipboard()"
+  >
+    <fa-icon [icon]="copied ? faCheck : faClipboard"></fa-icon>
   </button>
-</span>
+</div>

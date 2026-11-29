@@ -1,19 +1,24 @@
-@import "utilities/variables";
-@import "utilities/functions";
-@import "utilities/mixins";
+// Global styles, one file per domain.
+// Component .scss files are only for one-off overrides.
 
+// Colors, radius, fonts (light/dark)
+@import "themes/theme";
+
+// Element defaults
 @import "base/reset";
 @import "base/typography";
 
+// Reusable UI pieces
 @import "components/buttons";
+@import "components/card";
+@import "components/badge";
+@import "components/switch";
 @import "components/slider";
-@import "components/checkbox";
 
-@import "layout/header";
-@import "layout/password-config-panel";
-@import "layout/pass-generator";
-@import "layout/home";
+// App frame: container, header, main
+@import "layout/app-shell";
 
-@import "pages/home.scss";
-
-@import "themes/theme";
+// Page-specific
+@import "pages/home";
+@import "pages/password-options";
+@import "pages/password-results";

@@ -1,5 +1,9 @@
-<div class="generate">
-  <div class="pass-container" *ngFor="let pass of passGeneratorState$ | async">
-    <app-pass-item [pass]="pass"></app-pass-item>
-  </div>
-</div>
+<ng-container *ngIf="passGeneratorState$ | async as passwords">
+  <section class="card results" *ngIf="passwords.length">
+    <ul class="pass-list">
+      <li *ngFor="let pass of passwords">
+        <app-pass-item [pass]="pass"></app-pass-item>
+      </li>
+    </ul>
+  </section>
+</ng-container>

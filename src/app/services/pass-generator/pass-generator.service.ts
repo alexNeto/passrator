@@ -1,39 +1,63 @@
 import {Injectable} from '@angular/core';
 import {PassProperties} from './passProperties';
-import * as _ from 'lodash';
+
+const CHARSETS = {
+  lower: 'abcdefghijklmnopqrstuvwxyz',
+  upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  digits: '0123456789',
+  special: '()~!@#$%^&*-+=|{}[]:;<>,.?/',
+};
 
 @Injectable({
   providedIn: 'root'
 })
 export class PassGeneratorService {
 
-  private characterDictionary = {
-    upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-    lower: 'abcdefghijklmnopqrstuvwxyz',
-    digits: '0123456789',
-    special: '()~!@#$%^&*-+=|{}[]:;<>,.?/',
-  };
-
-  private static createPassword(dictionary: string): string {
-    return dictionary.charAt(Math.floor(Math.random() * dictionary.length));
+  /** Secure random integer in [0, max), without modulo bias. */
+  private static randomInt(max: number): number {
+    const limit = Math.floor(0x100000000 / max) * max;
+    const buf = new Uint32Array(1);
+    do {
+      crypto.getRandomValues(buf);
+    } while (buf[0] >= limit);
+    return buf[0] % max;
   }
 
-  generate(passProperties: PassProperties): string[] {
-    return _.range(0, passProperties.quantity)
-      .map(() => this.generatePassword(passProperties));
+  private static pick(chars: string): string {
+    return chars[PassGeneratorService.randomInt(chars.length)];
   }
 
-  private buildDictionary(passProperties: PassProperties): string {
-    return _.join([
-      passProperties.hasLowerCase ? this.characterDictionary.lower : '',
-      passProperties.hasUpperCase ? this.characterDictionary.upper : '',
-      passProperties.hasNumbers ? this.characterDictionary.digits : '',
-      passProperties.hasSpecialCharacters ? this.characterDictionary.special : '',
-    ], '');
+  /** Fisher–Yates shuffle using secure random. */
+  private static shuffle<T>(items: T[]): T[] {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = PassGeneratorService.randomInt(i + 1);
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
   }
 
-  private generatePassword(passProperties: PassProperties): string {
-    const createPassword = () => PassGeneratorService.createPassword(this.buildDictionary(passProperties));
-    return _.join(_.range(0, passProperties.length).map(createPassword), '');
+  private static selectedSets(props: PassProperties): string[] {
+    return [
+      props.hasLowerCase ? CHARSETS.lower : '',
+      props.hasUpperCase ? CHARSETS.upper : '',
+      props.hasNumbers ? CHARSETS.digits : '',
+      props.hasSpecialCharacters ? CHARSETS.special : '',
+    ].filter(set => set.length > 0);
+  }
+
+  generate(props: PassProperties): string[] {
+    const sets = PassGeneratorService.selectedSets(props);
+    if (sets.length === 0 || props.length < 1) {
+      return [];
+    }
+    return Array.from({length: props.quantity}, () => this.generatePassword(sets, props.length));
+  }
+
+  /** One char from each selected set (as far as the length allows), the rest from all of them. */
+  private generatePassword(sets: string[], length: number): string {
+    const all = sets.join('');
+    const required = PassGeneratorService.shuffle(sets.map(PassGeneratorService.pick)).slice(0, length);
+    const rest = Array.from({length: length - required.length}, () => PassGeneratorService.pick(all));
+    return PassGeneratorService.shuffle([...required, ...rest]).join('');
   }
 }

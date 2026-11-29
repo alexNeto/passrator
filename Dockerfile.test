@@ -1,0 +1,12 @@
+# Node 14 + headless Chromium for running Karma unit tests.
+# Node 14 images are on retired Debian versions (no apt), so Chromium comes
+# from current Debian and Node is copied in from the official image.
+FROM node:14-bullseye AS node
+
+FROM debian:bookworm-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends chromium ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
+COPY --from=node /usr/local /usr/local
+ENV CHROME_BIN=/usr/bin/chromium
+WORKDIR /app
