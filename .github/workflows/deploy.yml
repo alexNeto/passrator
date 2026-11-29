@@ -1,0 +1,62 @@
+# Test on every push to master and pull request.
+# Deploy to Firebase Hosting when a version tag is pushed (e.g. 1.0.1).
+# Build and tests run in the same Docker images used locally.
+name: Test and deploy
+
+on:
+  push:
+    branches: [master]
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build test image
+        run: docker build -f Dockerfile.test -t passrator-test .
+
+      - name: Run unit tests
+        run: >
+          docker run --rm -v "$PWD:/app" passrator-test
+          sh -c "npm ci && npx ng test --watch=false --browsers=ChromeHeadlessCI"
+
+  deploy:
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches package.json version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      - name: Build app (same stage as the production Dockerfile)
+        run: |
+          docker build --target build -t passrator-build .
+          id=$(docker create passrator-build)
+          mkdir -p dist
+          docker cp "$id:/app/dist/passrator-app" dist/passrator-app
+          docker rm "$id"
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: about-me-6a44f
+          channelId: live
